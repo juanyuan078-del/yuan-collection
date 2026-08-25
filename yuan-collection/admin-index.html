@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yuan Collection — Dashboard Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#1B2A4A;
+    --indigo-deep:#101c33;
+    --gold:#C9A227;
+    --gold-soft:#e4c86b;
+    --ivory:#F5F0E6;
+    --blush:#D8B4A0;
+    --charcoal:#232323;
+    --line: rgba(27,42,74,0.12);
+    --green:#3f7d5c;
+    --amber:#b5822a;
+    --red:#b0453f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:#EFEAE0;
+    color:var(--charcoal);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  .app{display:grid; grid-template-columns:240px 1fr; min-height:100vh;}
+  @media(max-width:900px){ .app{grid-template-columns:1fr;} .sidebar{display:none;} }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    background:var(--indigo-deep);
+    color:var(--ivory);
+    padding:24px 16px;
+    display:flex; flex-direction:column;
+  }
+  .brand{
+    font-family:'Fraunces', serif; font-weight:600; font-size:19px;
+    padding:8px 10px 22px;
+  }
+  .brand span{color:var(--gold-soft);}
+  .nav-group{margin-bottom:20px;}
+  .nav-label{
+    font-family:'Archivo'; font-size:10px; letter-spacing:0.14em; text-transform:uppercase;
+    color:rgba(245,240,230,0.4); padding:0 10px 8px;
+  }
+  .nav-item{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 10px; border-radius:6px;
+    font-size:13.5px; font-weight:500;
+    color:rgba(245,240,230,0.75);
+    cursor:pointer; margin-bottom:2px;
+  }
+  .nav-item .ic{width:18px; text-align:center; font-size:14px;}
+  .nav-item:hover{background:rgba(245,240,230,0.06); color:var(--ivory);}
+  .nav-item.active{background:var(--gold); color:var(--indigo-deep); font-weight:600;}
+  .sidebar-foot{
+    margin-top:auto; padding:14px 10px; border-top:1px solid rgba(245,240,230,0.1);
+    font-size:12px; color:rgba(245,240,230,0.5);
+  }
+
+  /* ---------- MAIN ---------- */
+  main{padding:26px 32px 60px; max-width:1200px;}
+  @media(max-width:700px){ main{padding:20px 16px 40px;} }
+
+  .topbar{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:28px; gap:16px; flex-wrap:wrap;
+  }
+  .topbar h1{font-family:'Fraunces'; font-weight:600; font-size:26px;}
+  .topbar p{font-size:13px; color:#6b6b6b; margin-top:2px;}
+  .topbar-right{display:flex; align-items:center; gap:12px;}
+  .avatar{
+    width:36px;height:36px;border-radius:50%;
+    background:var(--indigo); color:var(--gold-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Archivo'; font-weight:700; font-size:13px;
+  }
+  .btn{
+    font-family:'Archivo'; font-size:12.5px; font-weight:600; letter-spacing:0.02em;
+    padding:11px 18px; border-radius:5px; cursor:pointer; border:none;
+  }
+  .btn-gold{background:var(--gold); color:var(--indigo-deep);}
+
+  /* ---------- STAT CARDS ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px;
+  }
+  @media(max-width:900px){ .stats{grid-template-columns:repeat(2,1fr);} }
+  .stat-card{
+    background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px 20px;
+  }
+  .stat-card .eyebrow{font-family:'Archivo'; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:#8a8a8a; font-weight:600;}
+  .stat-card .num{font-family:'Fraunces'; font-size:26px; font-weight:600; margin:8px 0 4px;}
+  .stat-card .delta{font-size:12px; font-weight:500;}
+  .delta.up{color:var(--green);}
+  .delta.down{color:var(--red);}
+
+  /* ---------- PANELS ---------- */
+  .panels{display:grid; grid-template-columns:1.6fr 1fr; gap:20px;}
+  @media(max-width:1000px){ .panels{grid-template-columns:1fr;} }
+  .panel{
+    background:#fff; border:1px solid var(--line); border-radius:8px; padding:22px;
+  }
+  .panel-head{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;
+  }
+  .panel-head h2{font-family:'Fraunces'; font-size:17px; font-weight:600;}
+  .link-sm{font-size:12px; font-weight:600; font-family:'Archivo'; color:var(--indigo); border-bottom:1px solid var(--indigo); padding-bottom:1px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{
+    text-align:left; font-family:'Archivo'; font-size:10.5px; letter-spacing:0.05em; text-transform:uppercase;
+    color:#8a8a8a; font-weight:600; padding:8px 6px; border-bottom:1px solid var(--line);
+  }
+  td{padding:11px 6px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  .cust-cell{display:flex; align-items:center; gap:9px;}
+  .mini-avatar{
+    width:28px;height:28px;border-radius:50%; background:var(--blush);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Archivo'; font-size:11px; font-weight:700; color:var(--indigo-deep);
+  }
+  .status{
+    font-family:'Archivo'; font-size:10.5px; font-weight:600; padding:4px 9px; border-radius:20px;
+    display:inline-block;
+  }
+  .status.paid{background:rgba(63,125,92,0.12); color:var(--green);}
+  .status.pending{background:rgba(181,130,42,0.12); color:var(--amber);}
+  .status.shipped{background:rgba(27,42,74,0.1); color:var(--indigo);}
+
+  /* ---------- WALLET PANEL ---------- */
+  .wallet-summary{
+    background:var(--indigo); color:var(--ivory); border-radius:8px; padding:20px;
+    margin-bottom:16px;
+  }
+  .wallet-summary .eyebrow{color:var(--gold-soft); font-family:'Archivo'; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; font-weight:600;}
+  .wallet-summary .num{font-family:'Fraunces'; font-size:24px; font-weight:600; margin:8px 0;}
+  .wallet-summary p{font-size:12px; color:rgba(245,240,230,0.65);}
+  .wallet-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 0; border-bottom:1px solid var(--line); font-size:13px;
+  }
+  .wallet-row:last-child{border-bottom:none;}
+  .wallet-row .wr-name{font-weight:500;}
+  .wallet-row .wr-sub{font-size:11.5px; color:#8a8a8a;}
+  .wallet-row .wr-amt{font-family:'Archivo'; font-weight:700; font-size:13px;}
+  .wr-amt.in{color:var(--green);}
+  .wr-amt.out{color:var(--red);}
+
+  /* ---------- TOP PRODUCTS ---------- */
+  .prod-row{
+    display:flex; align-items:center; gap:12px; padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .prod-row:last-child{border-bottom:none;}
+  .prod-thumb{
+    width:44px;height:44px;border-radius:6px;
+    background:linear-gradient(160deg, var(--blush), var(--ivory) 70%);
+    flex-shrink:0;
+  }
+  .prod-info{flex:1; min-width:0;}
+  .prod-info .pn{font-size:13px; font-weight:500;}
+  .prod-info .ps{font-size:11.5px; color:#8a8a8a;}
+  .prod-sold{font-family:'Archivo'; font-size:12px; font-weight:700; color:var(--indigo);}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">Yuan <span>Admin</span></div>
+
+    <div class="nav-group">
+      <div class="nav-item active"><span class="ic">◇</span> Overview</div>
+      <div class="nav-item"><span class="ic">▤</span> Pesanan</div>
+      <div class="nav-item"><span class="ic">▦</span> Produk</div>
+      <div class="nav-item"><span class="ic">◐</span> Pelanggan</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Pembayaran</div>
+      <div class="nav-item"><span class="ic">$</span> YuanPay Wallet</div>
+      <div class="nav-item"><span class="ic">⇄</span> Konfirmasi Transfer</div>
+      <div class="nav-item"><span class="ic">▣</span> Pengiriman</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Pertumbuhan</div>
+      <div class="nav-item"><span class="ic">%</span> Promo & Diskon</div>
+      <div class="nav-item"><span class="ic">★</span> Review Produk</div>
+      <div class="nav-item"><span class="ic">▲</span> Laporan</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Sistem</div>
+      <div class="nav-item"><span class="ic">⚙</span> Pengaturan Toko</div>
+    </div>
+
+    <div class="sidebar-foot">Kom Toso Ops · Yuan Collection v0.1</div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>Overview</h1>
+        <p>Ringkasan toko — Sabtu, 23 Agustus 2026</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-gold">+ Tambah Produk</button>
+        <div class="avatar">JN</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="eyebrow">Total Produk</div>
+        <div class="num" id="statTotalProduk">–</div>
+        <div class="delta up" id="statTayangSub">memuat...</div>
+      </div>
+      <div class="stat-card">
+        <div class="eyebrow">Produk Tayang di Toko</div>
+        <div class="num" id="statTayang">–</div>
+        <div class="delta up">Terlihat pembeli</div>
+      </div>
+      <div class="stat-card">
+        <div class="eyebrow">Stok Menipis (&lt;5)</div>
+        <div class="num" id="statStokMenipis">–</div>
+        <div class="delta down">Perlu restock</div>
+      </div>
+      <div class="stat-card">
+        <div class="eyebrow">Total Nilai Stok</div>
+        <div class="num" id="statNilaiStok">–</div>
+        <div class="delta up">Harga × stok</div>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Pesanan Terbaru <span style="font-size:10px; font-weight:600; color:#b5822a; background:rgba(181,130,42,0.12); padding:2px 8px; border-radius:10px; margin-left:6px;">CONTOH — belum ada tabel pesanan</span></h2>
+          <a class="link-sm" href="#">Lihat Semua</a>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Pelanggan</th><th>Produk</th><th>Total</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="cust-cell"><div class="mini-avatar">RA</div>Rani A.</div></td>
+              <td>Indigo Wrap Dress</td>
+              <td>Rp389.000</td>
+              <td><span class="status paid">Dibayar</span></td>
+            </tr>
+            <tr>
+              <td><div class="cust-cell"><div class="mini-avatar">DP</div>Dimas P.</div></td>
+              <td>Batik Shirt Oversize</td>
+              <td>Rp259.000</td>
+              <td><span class="status pending">Menunggu</span></td>
+            </tr>
+            <tr>
+              <td><div class="cust-cell"><div class="mini-avatar">SW</div>Sinta W.</div></td>
+              <td>Woven Tote Bag ×2</td>
+              <td>Rp298.000</td>
+              <td><span class="status shipped">Dikirim</span></td>
+            </tr>
+            <tr>
+              <td><div class="cust-cell"><div class="mini-avatar">FH</div>Fajar H.</div></td>
+              <td>Blazer Boxy Charcoal</td>
+              <td>Rp459.000</td>
+              <td><span class="status paid">Dibayar</span></td>
+            </tr>
+            <tr>
+              <td><div class="cust-cell"><div class="mini-avatar">NL</div>Nadia L.</div></td>
+              <td>Rok Plisket Gold Trim</td>
+              <td>Rp215.000</td>
+              <td><span class="status pending">Menunggu</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="wallet-summary">
+          <div class="eyebrow" id="walletEyebrow">YuanPay · Aktivitas Hari Ini</div>
+          <div class="num" id="walletTotalHariIni">–</div>
+          <p id="walletSub">Memuat data transaksi...</p>
+        </div>
+        <div class="panel" style="padding:16px 20px;">
+          <div class="panel-head" style="margin-bottom:6px;">
+            <h2 style="font-size:15px;">Riwayat Terbaru</h2>
+          </div>
+          <div id="walletRiwayat">
+            <p style="font-size:13px; color:#8a8a8a;">Memuat riwayat...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px;">
+      <div class="panel-head">
+        <h2>Produk Terbaru</h2>
+        <a class="link-sm" href="#">Kelola Produk</a>
+      </div>
+      <div id="productList">
+        <p style="font-size:13px; color:#8a8a8a;">Memuat produk...</p>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+  const SUPABASE_URL = "https://bmwshdgzwynqjtxwjphd.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Kz05pb59RBtpqMq-ethOYA_UX2-eXMp";
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  function formatRupiah(angka){
+    return "Rp" + Number(angka || 0).toLocaleString("id-ID");
+  }
+
+  function productRowHTML(p){
+    const thumbStyle = p.foto_url
+      ? `background-image:url('${p.foto_url}'); background-size:cover; background-position:center;`
+      : "";
+    const stokWarn = (p.stok || 0) < 5 ? "color:#b0453f; font-weight:600;" : "";
+    return `
+      <div class="prod-row">
+        <div class="prod-thumb" style="${thumbStyle}"></div>
+        <div class="prod-info">
+          <div class="pn">${p.nama}</div>
+          <div class="ps">${formatRupiah(p.harga)} · <span style="${stokWarn}">Stok ${p.stok ?? 0}</span></div>
+        </div>
+        <div class="prod-sold">${p.tampil_di_toko ? "Tayang" : "Tersembunyi"}</div>
+      </div>
+    `;
+  }
+
+  async function loadDashboard(){
+    const { data, error } = await supabaseClient
+      .from('produk')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    const listEl = document.getElementById('productList');
+
+    if(error){
+      listEl.innerHTML = `<p style="font-size:13px; color:#b0453f;">Gagal memuat data. Cek koneksi Supabase.</p>`;
+      console.error(error);
+      return;
+    }
+
+    const total = data.length;
+    const tayang = data.filter(p => p.tampil_di_toko).length;
+    const stokMenipis = data.filter(p => (p.stok || 0) < 5).length;
+    const nilaiStok = data.reduce((sum, p) => sum + (p.harga || 0) * (p.stok || 0), 0);
+
+    document.getElementById('statTotalProduk').textContent = total;
+    document.getElementById('statTayangSub').textContent = total + " produk terdaftar";
+    document.getElementById('statTayang').textContent = tayang;
+    document.getElementById('statStokMenipis').textContent = stokMenipis;
+    document.getElementById('statNilaiStok').textContent = formatRupiah(nilaiStok);
+
+    if(data.length === 0){
+      listEl.innerHTML = `<p style="font-size:13px; color:#8a8a8a;">Belum ada produk. Tambahkan lewat halaman Tambah Produk.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = data.slice(0, 6).map(productRowHTML).join("");
+  }
+
+  function walletRowHTML(t){
+    // jenis: "Top Up", "Checkout", "Cashback", dll. Top Up/Cashback = masuk (+), Checkout/Pembayaran = keluar (−)
+    const isMasuk = !["checkout", "pembayaran"].includes((t.jenis || "").toLowerCase());
+    const amtClass = isMasuk ? "in" : "out";
+    const sign = isMasuk ? "+" : "−";
+    const subInfo = t.metode ? `via ${t.metode}` : (t.keterangan || "");
+    return `
+      <div class="wallet-row">
+        <div><div class="wr-name">${t.jenis} — ${t.nama_pelanggan}</div><div class="wr-sub">${subInfo}</div></div>
+        <div class="wr-amt ${amtClass}">${sign}${formatRupiah(t.jumlah)}</div>
+      </div>
+    `;
+  }
+
+  async function loadWalletActivity(){
+    const eyebrowEl = document.getElementById('walletEyebrow');
+    const totalEl = document.getElementById('walletTotalHariIni');
+    const subEl = document.getElementById('walletSub');
+    const riwayatEl = document.getElementById('walletRiwayat');
+
+    const { data, error } = await supabaseClient
+      .from('transaksi_wallet')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if(error){
+      subEl.textContent = "Gagal memuat. Cek tabel transaksi_wallet / RLS policy.";
+      riwayatEl.innerHTML = `<p style="font-size:13px; color:#b0453f;">Gagal memuat riwayat transaksi.</p>`;
+      console.error(error);
+      return;
+    }
+
+    eyebrowEl.textContent = "YuanPay · Aktivitas Hari Ini";
+
+    if(!data || data.length === 0){
+      totalEl.textContent = formatRupiah(0);
+      subEl.textContent = "Belum ada transaksi. Tambahkan lewat Supabase.";
+      riwayatEl.innerHTML = `<p style="font-size:13px; color:#8a8a8a;">Belum ada riwayat transaksi.</p>`;
+      return;
+    }
+
+    // total top up (jenis "Top Up") dari semua data
+    const topUpTxns = data.filter(t => (t.jenis || "").toLowerCase() === "top up");
+    const totalTopUp = topUpTxns.reduce((sum, t) => sum + Number(t.jumlah || 0), 0);
+    const pelangganUnik = new Set(topUpTxns.map(t => t.nama_pelanggan)).size;
+
+    totalEl.textContent = formatRupiah(totalTopUp);
+    subEl.textContent = `Total top up masuk dari ${pelangganUnik} pelanggan`;
+
+    riwayatEl.innerHTML = data.slice(0, 6).map(walletRowHTML).join("");
+  }
+
+  loadDashboard();
+  loadWalletActivity();
+</script>
+
+</body>
+</html>

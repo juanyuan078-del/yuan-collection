@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yuan Collection — Tambah Produk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#1B2A4A;
+    --indigo-deep:#101c33;
+    --gold:#C9A227;
+    --gold-soft:#e4c86b;
+    --ivory:#F5F0E6;
+    --blush:#D8B4A0;
+    --charcoal:#232323;
+    --line: rgba(27,42,74,0.14);
+    --green:#3f7d5c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:#EFEAE0;
+    color:var(--charcoal);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  .app{display:grid; grid-template-columns:240px 1fr; min-height:100vh;}
+  @media(max-width:900px){ .app{grid-template-columns:1fr;} .sidebar{display:none;} }
+
+  .sidebar{
+    background:var(--indigo-deep); color:var(--ivory); padding:24px 16px;
+    display:flex; flex-direction:column;
+  }
+  .brand{font-family:'Fraunces', serif; font-weight:600; font-size:19px; padding:8px 10px 22px;}
+  .brand span{color:var(--gold-soft);}
+  .nav-label{font-family:'Archivo'; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:rgba(245,240,230,0.4); padding:0 10px 8px;}
+  .nav-item{display:flex; align-items:center; gap:10px; padding:10px 10px; border-radius:6px; font-size:13.5px; font-weight:500; color:rgba(245,240,230,0.75); cursor:pointer; margin-bottom:2px;}
+  .nav-item .ic{width:18px; text-align:center; font-size:14px;}
+  .nav-item:hover{background:rgba(245,240,230,0.06); color:var(--ivory);}
+  .nav-item.active{background:var(--gold); color:var(--indigo-deep); font-weight:600;}
+  .nav-group{margin-bottom:20px;}
+  .sidebar-foot{margin-top:auto; padding:14px 10px; border-top:1px solid rgba(245,240,230,0.1); font-size:12px; color:rgba(245,240,230,0.5);}
+
+  main{padding:26px 32px 60px; max-width:1200px;}
+  @media(max-width:700px){ main{padding:20px 16px 40px;} }
+
+  .topbar{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; gap:16px; flex-wrap:wrap;}
+  .crumb{font-family:'Archivo'; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:#8a8a8a; margin-bottom:6px;}
+  .topbar h1{font-family:'Fraunces'; font-weight:600; font-size:26px;}
+  .topbar-actions{display:flex; gap:10px;}
+  .btn{font-family:'Archivo'; font-size:12.5px; font-weight:600; letter-spacing:0.02em; padding:11px 20px; border-radius:5px; cursor:pointer; border:none;}
+  .btn-gold{background:var(--gold); color:var(--indigo-deep);}
+  .btn-ghost{background:none; color:var(--indigo); border:1px solid var(--line);}
+
+  .layout{display:grid; grid-template-columns:1.5fr 1fr; gap:22px; margin-top:24px; align-items:start;}
+  @media(max-width:980px){ .layout{grid-template-columns:1fr;} }
+
+  .panel{background:#fff; border:1px solid var(--line); border-radius:8px; padding:24px;}
+  .panel + .panel{margin-top:18px;}
+  .panel h2{font-family:'Fraunces'; font-size:16px; font-weight:600; margin-bottom:4px;}
+  .panel .hint{font-size:12px; color:#8a8a8a; margin-bottom:18px;}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-family:'Archivo'; font-size:11px; font-weight:600; letter-spacing:0.03em; text-transform:uppercase; color:#5c5c5c; margin-bottom:7px;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:5px;
+    font-family:'Work Sans'; font-size:13.5px; color:var(--charcoal); background:#fcfbf8;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none; border-color:var(--gold); background:#fff;
+  }
+  .field textarea{resize:vertical; min-height:80px;}
+  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .row-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+  @media(max-width:500px){ .row-2,.row-3{grid-template-columns:1fr;} }
+
+  .prefix-field{position:relative;}
+  .prefix-field span{
+    position:absolute; left:13px; top:50%; transform:translateY(-50%);
+    font-size:13.5px; color:#8a8a8a; pointer-events:none;
+  }
+  .prefix-field input{padding-left:36px;}
+
+  /* image dropzone */
+  .dropzone{
+    border:1.5px dashed var(--line); border-radius:8px; padding:28px 16px;
+    text-align:center; cursor:pointer; background:#fcfbf8;
+  }
+  .dropzone .ic{font-size:22px; color:var(--gold); margin-bottom:8px;}
+  .dropzone p{font-size:13px; font-weight:500;}
+  .dropzone span{font-size:11.5px; color:#8a8a8a; display:block; margin-top:4px;}
+
+  .tag-input{
+    display:flex; flex-wrap:wrap; gap:8px; padding:9px; border:1px solid var(--line); border-radius:5px; background:#fcfbf8;
+  }
+  .tag{
+    background:var(--indigo); color:var(--ivory); font-size:12px; font-weight:500;
+    padding:5px 10px; border-radius:20px; display:flex; align-items:center; gap:6px;
+  }
+  .tag .x{cursor:pointer; opacity:0.6; font-size:11px;}
+  .tag-input input{border:none; background:none; flex:1; min-width:80px; font-size:13px; padding:5px;}
+  .tag-input input:focus{outline:none;}
+
+  /* toggle */
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-row .tt{font-size:13.5px; font-weight:500;}
+  .toggle-row .ts{font-size:11.5px; color:#8a8a8a;}
+  .switch{width:40px; height:22px; border-radius:20px; background:var(--line); position:relative; cursor:pointer; flex-shrink:0;}
+  .switch.on{background:var(--gold);}
+  .switch::after{content:""; position:absolute; width:16px; height:16px; border-radius:50%; background:#fff; top:3px; left:3px; transition:left .15s;}
+  .switch.on::after{left:21px;}
+
+  /* ---------- PREVIEW ---------- */
+  .preview-label{font-family:'Archivo'; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8a8a; font-weight:600; margin-bottom:10px;}
+  .preview-card{
+    background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px;
+  }
+  .prev-img{
+    aspect-ratio:3/4; border-radius:5px; margin-bottom:12px; position:relative; overflow:hidden;
+    background:linear-gradient(160deg, var(--blush), var(--ivory) 70%);
+  }
+  .prev-img::after{content:""; position:absolute; inset:0; background:repeating-linear-gradient(115deg, rgba(27,42,74,0.06) 0 2px, transparent 2px 16px);}
+  .prev-badge{
+    position:absolute; top:10px; left:10px; background:var(--indigo); color:var(--ivory);
+    font-family:'Archivo'; font-size:10px; font-weight:600; letter-spacing:0.05em; padding:5px 9px; text-transform:uppercase; z-index:2;
+  }
+  .prev-name{font-size:14.5px; font-weight:500; margin-bottom:4px;}
+  .prev-price{font-family:'Archivo'; font-weight:700; font-size:14px;}
+  .prev-note{
+    margin-top:14px; padding-top:14px; border-top:1px solid var(--line);
+    font-size:11.5px; color:#8a8a8a; line-height:1.6;
+  }
+
+  .publish-panel{background:var(--indigo); color:var(--ivory); border-radius:8px; padding:20px; margin-top:18px;}
+  .publish-panel h3{font-family:'Fraunces'; font-size:15px; font-weight:600; margin-bottom:6px;}
+  .publish-panel p{font-size:12px; color:rgba(245,240,230,0.65); margin-bottom:14px; line-height:1.5;}
+  .publish-panel .btn-gold{width:100%;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">Yuan <span>Admin</span></div>
+    <div class="nav-group">
+      <div class="nav-item"><span class="ic">◇</span> Overview</div>
+      <div class="nav-item"><span class="ic">▤</span> Pesanan</div>
+      <div class="nav-item active"><span class="ic">▦</span> Produk</div>
+      <div class="nav-item"><span class="ic">◐</span> Pelanggan</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Pembayaran</div>
+      <div class="nav-item"><span class="ic">$</span> YuanPay Wallet</div>
+      <div class="nav-item"><span class="ic">⇄</span> Konfirmasi Transfer</div>
+      <div class="nav-item"><span class="ic">▣</span> Pengiriman</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Pertumbuhan</div>
+      <div class="nav-item"><span class="ic">%</span> Promo & Diskon</div>
+      <div class="nav-item"><span class="ic">★</span> Review Produk</div>
+      <div class="nav-item"><span class="ic">▲</span> Laporan</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Sistem</div>
+      <div class="nav-item"><span class="ic">⚙</span> Pengaturan Toko</div>
+    </div>
+    <div class="sidebar-foot">Kom Toso Ops · Yuan Collection v0.1</div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="crumb">Produk / Tambah Baru</div>
+        <h1 id="titlePreview">Tambah Produk</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost">Simpan Draf</button>
+        <button class="btn btn-gold">Publikasikan</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- FORM COLUMN -->
+      <div>
+        <div class="panel">
+          <h2>Informasi Dasar</h2>
+          <div class="hint">Nama dan deskripsi ini yang akan dilihat pembeli di halaman produk.</div>
+
+          <div class="field">
+            <label>Nama Produk</label>
+            <input type="text" id="fName" placeholder="Contoh: Indigo Wrap Dress" oninput="syncPreview()">
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>Kategori</label>
+              <select id="fCat" onchange="syncPreview()">
+                <option>Wanita</option>
+                <option>Pria</option>
+                <option>Aksesori</option>
+                <option>Outer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>SKU</label>
+              <input type="text" placeholder="YC-WD-001">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Deskripsi</label>
+            <textarea id="fDesc" placeholder="Ceritakan bahan, siluet, dan detail khas produk ini..."></textarea>
+          </div>
+
+          <div class="field">
+            <label>Tag Pencarian</label>
+            <div class="tag-input">
+              <span class="tag">batik <span class="x">✕</span></span>
+              <span class="tag">indigo <span class="x">✕</span></span>
+              <span class="tag">dress <span class="x">✕</span></span>
+              <input type="text" placeholder="Tambah tag...">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Harga & Stok</h2>
+          <div class="hint">Atur harga jual dan jumlah stok yang tersedia.</div>
+
+          <div class="row-3">
+            <div class="field">
+              <label>Harga Jual</label>
+              <div class="prefix-field">
+                <span>Rp</span>
+                <input type="text" id="fPrice" placeholder="389.000" oninput="syncPreview()">
+              </div>
+            </div>
+            <div class="field">
+              <label>Harga Coret (Opsional)</label>
+              <div class="prefix-field">
+                <span>Rp</span>
+                <input type="text" id="fPriceStrike" placeholder="449.000">
+              </div>
+            </div>
+            <div class="field">
+              <label>Stok</label>
+              <input type="number" id="fStock" placeholder="12">
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>Ukuran Tersedia</label>
+              <input type="text" placeholder="S, M, L, XL">
+            </div>
+            <div class="field">
+              <label>Berat (gram)</label>
+              <input type="number" placeholder="350">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Foto Produk</h2>
+          <div class="hint">Foto pertama akan jadi gambar utama di kartu produk.</div>
+          <div class="dropzone">
+            <div class="ic">⬆</div>
+            <p>Klik atau seret foto ke sini</p>
+            <span>JPG/PNG, maks 5MB per foto, disarankan 4:5</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Visibilitas</h2>
+          <div class="toggle-row">
+            <div><div class="tt">Tampilkan di Toko</div><div class="ts">Produk langsung muncul di halaman utama</div></div>
+            <div class="switch on" id="toggleTampil" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div><div class="tt">Tandai "Baru"</div><div class="ts">Muncul badge "Baru" di kartu produk</div></div>
+            <div class="switch on" id="toggleBadge" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div><div class="tt">Bisa Dibayar via YuanPay</div><div class="ts">Aktifkan checkout pakai saldo wallet</div></div>
+            <div class="switch on" id="toggleYuanPay" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PREVIEW COLUMN -->
+      <div>
+        <div class="preview-label">Live Preview — Kartu di Toko</div>
+        <div class="preview-card">
+          <div class="prev-img"><span class="prev-badge">Baru</span></div>
+          <div class="prev-name" id="pvName">Nama Produk</div>
+          <div class="prev-price" id="pvPrice">Rp0</div>
+          <div class="prev-note">Begini tampilannya di grid "Baru Tiba" halaman utama toko. Isi form di kiri buat lihat perubahannya langsung.</div>
+        </div>
+
+        <div class="publish-panel">
+          <h3>Siap dipublikasikan?</h3>
+          <p>Setelah dipublikasikan, produk langsung tayang di halaman utama toko dan bisa dibeli pelanggan.</p>
+          <button class="btn btn-gold" id="btnPublish" onclick="publishProduct()">Publikasikan Produk</button>
+          <p id="publishStatus" style="margin-top:10px; font-size:12px;"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function syncPreview(){
+  const name = document.getElementById('fName').value || 'Nama Produk';
+  const price = document.getElementById('fPrice').value;
+  document.getElementById('pvName').textContent = name;
+  document.getElementById('pvPrice').textContent = price ? 'Rp' + price : 'Rp0';
+}
+
+// --- Ganti dua nilai ini kalau lu bikin project Supabase baru ---
+const SUPABASE_URL = "https://bmwshdgzwynqjtxwjphd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Kz05pb59RBtpqMq-ethOYA_UX2-eXMp";
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function parseRupiah(str){
+  if(!str) return null;
+  const cleaned = String(str).replace(/[^0-9]/g, "");
+  return cleaned ? parseInt(cleaned, 10) : null;
+}
+
+async function publishProduct(){
+  const btn = document.getElementById('btnPublish');
+  const status = document.getElementById('publishStatus');
+
+  const nama = document.getElementById('fName').value.trim();
+  const harga = parseRupiah(document.getElementById('fPrice').value);
+
+  if(!nama || !harga){
+    status.style.color = "#b0453f";
+    status.textContent = "Nama produk dan harga jual wajib diisi.";
+    return;
+  }
+
+  const payload = {
+    nama: nama,
+    kategori: document.getElementById('fCat').value,
+    harga: harga,
+    harga_coret: parseRupiah(document.getElementById('fPriceStrike').value),
+    stok: document.getElementById('fStock').value ? parseInt(document.getElementById('fStock').value, 10) : 0,
+    deskripsi: document.getElementById('fDesc').value.trim() || null,
+    foto_url: null,
+    badge: document.getElementById('toggleBadge').classList.contains('on') ? "Baru" : null,
+    tampil_di_toko: document.getElementById('toggleTampil').classList.contains('on')
+  };
+
+  btn.disabled = true;
+  btn.textContent = "Menyimpan...";
+  status.style.color = "#8a8a8a";
+  status.textContent = "";
+
+  const { data, error } = await supabaseClient.from('produk').insert([payload]).select();
+
+  btn.disabled = false;
+  btn.textContent = "Publikasikan Produk";
+
+  if(error){
+    status.style.color = "#b0453f";
+    status.textContent = "Gagal menyimpan: " + error.message;
+    console.error(error);
+    return;
+  }
+
+  status.style.color = "#3f7d5c";
+  status.textContent = "Produk berhasil dipublikasikan! Cek halaman utama toko.";
+
+  // Reset form biar siap isi produk berikutnya
+  document.getElementById('fName').value = "";
+  document.getElementById('fPrice').value = "";
+  document.getElementById('fPriceStrike').value = "";
+  document.getElementById('fStock').value = "";
+  document.getElementById('fDesc').value = "";
+  syncPreview();
+}
+</script>
+
+</body>
+</html>
